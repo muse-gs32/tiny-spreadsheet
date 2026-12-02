@@ -3,8 +3,8 @@ const I=process.env.MAKEFUN_INPUT_DIR??'/input',O=process.env.MAKEFUN_OUTPUT_DIR
 const V='#VALUE!',H='#NUM!',J='#N/A',K='#REF!',L='#DIV/0!';
 const E=c=>{throw{e:c};};
 let cells,cyc;
-const tn=v=>{if(typeof v==='number')return v;if(typeof v==='boolean')return v?1:0;if(v===null)return 0;const t=v.trim();if(!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?%?$/.test(t))E(V);return Number(t.replace('%',''))/(t.endsWith('%')?100:1);};
-const tt=v=>typeof v==='string'?v:v===null?'':typeof v==='boolean'?v?'TRUE':'FALSE':String(+v.toPrecision(15));
+const tn=v=>{if(typeof v==='number')return v;if(typeof v==='boolean')return v?1:0;if(v===null)return 0;const t=v.trim();if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(t))E(V);return Number(t.replace('%',''))/(t.endsWith('%')?100:1);};
+const tt=v=>typeof v==='string'?v:v===null?'':typeof v==='boolean'?v?'TRUE':'FALSE':+v.toPrecision(15)+'';
 const tb=v=>{if(typeof v==='boolean')return v;if(typeof v==='number')return v!==0;if(v===null)return false;return{true:true,false:false}[v.toLowerCase()]??E(V);};
 const tk=s=>s.match(/"([^"]|"")*"|[\d.]+|[A-Za-z$][A-Za-z0-9_$]*|<>|<=|>=|[^\s]/g)||[];
 const BP={'=':1,'<>':1,'<':1,'>':1,'<=':1,'>=':1,'&':2,'+':3,'-':3,'*':4,'/':4,'^':5};
@@ -24,9 +24,9 @@ else throw 0;
 for(;;){const t=pk();if(t==='%'){nx();l=['%',l];continue;}if(!t)break;const b=BP[t];if(!(b>=bp))break;nx();l=[t,l,ex(b+1)];}
 return l;};
 const e=ex(0);if(p!==U.length)throw 0;return e;};
-const cv=k=>{if(cyc.has(k))E('#CIRC!');const c=cells.get(k);if(!c)return null;if(c.f){if(!c.a)E(V);const v=ev(c.a);c.v=v;c.f=0;return v;}return c.v;};
+const cv=k=>{if(cyc.has(k))E('#CIRC!');const c=cells.get(k);if(!c)return null;if(c.f){if(!c.a)E(V);return c.v=ev(c.a),c.f=0,c.v;}return c.v;};
 const ev=n=>{if(!Array.isArray(n))return n;const t=n[0];if(t==='R')return cv(n[2]*26+n[1]);if(t==='G')E(V);if(t==='E')E('#NAME?');if(t==='~'||t==='%'){const x=tn(ev(n[1])),y=t==='~'?-x:x/100;if(!isFinite(y))E(H);return y;}if(t==='C')return cl(n);return bn(n);};
-const ar=(op,a,b)=>{a=tn(a);b=tn(b);let v;if(op==='/'){if(b===0)E(L);v=a/b;}else if(op==='^'){if(a===0&&b===0)E(H);if(a===0&&b<0)E(L);v=Math.pow(a,b);if(v!==v)E(H);}else v=op==='+'?a+b:op==='-'?a-b:a*b;if(!isFinite(v))E(H);return v;};
+const ar=(op,a,b)=>{a=tn(a);b=tn(b);let v;if(op==='/'){if(b===0)E(L);v=a/b;}else if(op==='^'){if(a===0&&b===0)E(H);if(a===0&&b<0)E(L);v=a**b;if(v!==v)E(H);}else v=op==='+'?a+b:op==='-'?a-b:a*b;if(!isFinite(v))E(H);return v;};
 const rk=v=>typeof v==='number'?0:typeof v==='string'?1:2;
 const cvv=(a,b)=>{const ra=rk(a),rb=rk(b);if(ra!==rb)return ra<rb?-1:1;if(typeof a==='number')return a<b?-1:a>b?1:0;if(typeof a==='string'){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0;}return a===b?0:a?1:-1;};
 const bz=(v,o)=>v===null?(typeof o==='number'?0:typeof o==='string'?'':false):v;
@@ -53,6 +53,5 @@ if(nm==='YEAR'||nm==='MONTH'||nm==='DAY'){if(A.length!==1)E(V);const s=Math.floo
 return E('#NAME?');};
 const rf=n=>{if(!Array.isArray(n))return[];const t=n[0];if(t==='R')return[n[2]*26+n[1]];if(t==='G')return kB([n[1],n[2],n[3],n[4]]);if(t==='C')return n[2].flatMap(rf);if(t==='~'||t==='%')return rf(n[1]);if(n.length===3)return rf(n[1]).concat(rf(n[2]));return[];};
 const fm=v=>v&&v.e?v.e:v===null?'0':typeof v==='string'?JSON.stringify(v):typeof v==='boolean'?v?'TRUE':'FALSE':String(v);
-const rS=k=>String.fromCharCode(65+k%26)+Math.floor(k/26);
-const rn=t=>{cells=new Map();const ord=[];for(const ln of t.split('\n')){if(!ln)continue;const i=ln.indexOf('\t'),c=ln.charCodeAt(0)-65,r=+ln.slice(1,i),k=r*26+c,ct=ln.slice(i+1);if(ct[0]==='='){let a=null;try{a=ps(ct.slice(1));}catch{}cells.set(k,{f:1,a});ord.push(k);}else cells.set(k,{v:ct[0]==="'"?ct.slice(1):{TRUE:true,FALSE:false}[ct]??(ct&&!isNaN(+ct)?+ct:ct)});}const ed=new Map();for(const[k,x]of cells)if(x.f&&x.a){const o=rf(x.a);ed.set(k,o.filter(y=>cells.get(y)?.f));}cyc=new Set();for(const k of ed.keys()){const seen=new Set(),st=[...ed.get(k)];let f=0;while(st.length){const x=st.pop();if(x===k){f=1;break;}if(seen.has(x))continue;seen.add(x);for(const y of ed.get(x))st.push(y);}if(f)cyc.add(k);}let o='';for(const k of ord){let v;try{v=cv(k);}catch(x){v=x&&x.e?x:{e:V};}o+=rS(k)+'\t'+fm(v)+'\n';}return o;};
-for(const id of readdirSync(I).sort()){mkdirSync(O+'/'+id,{recursive:true});writeFileSync(O+'/'+id+'/values.txt',rn(readFileSync(I+'/'+id+'/workbook.txt','utf8')));}
+const rn=t=>{cells=new Map();const ord=[];for(const ln of t.split('\n')){if(!ln)continue;const i=ln.indexOf('\t'),c=ln.charCodeAt(0)-65,r=+ln.slice(1,i),k=r*26+c,ct=ln.slice(i+1);if(ct[0]==='='){let a;try{a=ps(ct.slice(1));}catch{}cells.set(k,{f:1,a});ord.push(k);}else cells.set(k,{v:ct[0]==="'"?ct.slice(1):{TRUE:true,FALSE:false}[ct]??(ct&&!isNaN(+ct)?+ct:ct)});}const ed=new Map();for(const[k,x]of cells)if(x.f&&x.a){const o=rf(x.a);ed.set(k,o.filter(y=>cells.get(y)?.f));}cyc=new Set();for(const k of ed.keys()){const seen=new Set(),st=[...ed.get(k)];let f=0;while(st.length){const x=st.pop();if(x===k){f=1;break;}if(seen.has(x))continue;seen.add(x);for(const y of ed.get(x))st.push(y);}if(f)cyc.add(k);}let o='';for(const k of ord){let v;try{v=cv(k);}catch(x){v=x&&x.e?x:{e:V};}o+=String.fromCharCode(65+k%26)+(k/26|0)+'\t'+fm(v)+'\n';}return o;};
+for(const id of readdirSync(I).sort()){mkdirSync(O+'/'+id,{recursive:true});writeFileSync(O+'/'+id+'/values.txt',rn(readFileSync(I+'/'+id+'/workbook.txt')+''));}
